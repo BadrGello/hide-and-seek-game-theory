@@ -74,7 +74,12 @@ function App() {
   };
 
   // Human mode
-  const handleOnStart = (config) => {
+  const handleOnStart = ({worldSize, humanRole}) => {
+    const config = {
+      worldSize,
+      humanRole,
+      gameMode : gameMode,
+    }
     setGameConfig(config)
     config.humanRole
     config.worldSize
@@ -84,7 +89,7 @@ function App() {
       computerRole : config.humanRole === roleConst.hider ? roleConst.seeker : roleConst.hider,
     }));
 
-    postGameConfig()
+    postGameConfig(config)
     
     // console.log(gameConfig)
 
@@ -121,19 +126,14 @@ function App() {
   };
 
   const postGameData = () => {
-    axios.post('http://127.0.0.1:5000/get-initial-game-data', {
-      playerScore: 5,
-      computerScore: 7
-    })
-    .then(res => console.log(res.data))
-    .catch(err => console.error(err));
+    
     
 
   }
 
-  const postGameConfig = () => {
+  const postGameConfig = (config) => {
 
-    axios.post('http://127.0.0.1:5000/get-initial-game-data', gameConfig)
+    axios.post('http://127.0.0.1:5000/get-initial-game-data', config)
       .then(response => {
         const { cellTypes, worldMatrix, hiderProbs, seekerProbs } = response.data;
         console.log("Response: ", response)

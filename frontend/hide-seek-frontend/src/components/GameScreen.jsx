@@ -25,8 +25,6 @@ const GameScreen = ({
     onReset,
 }) => {
 
-    console.log("worldMatrix", worldMatrix);
-
   return (
     <div className="game-screen">
         <h2>Hide and Seek Game</h2>

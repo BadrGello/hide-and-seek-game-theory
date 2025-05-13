@@ -1,5 +1,6 @@
 from flask import Flask, jsonify, request
 from flask_cors import CORS
+import random
 
 app = Flask(__name__)
 CORS(app) 
@@ -14,6 +15,57 @@ gameConfig = {
     "worldSize" : None,
 }
 
+
+# random.randint(a, b) # return random int [a, b]
+# random.choice(my_list) # Random item from a list
+# random.sample(my_list, k)  # choose k unique elements (no duplicates)
+# random.choices(my_list, k=3, weights=[0.1, 0.2, 0.7]) # Random choices (with replacement and weights)
+
+def randomize_cell_types(n):
+    newCellTypes = []
+    for i in range(n):
+        newCellTypes.append(random.choice(cellTypes))
+
+    return newCellTypes
+
+def generate_world_matrix(cellTypes):
+    # neutral: −1 1 1 1
+    # hard: 1 1 −3 1
+    # easy: 2 −1 2 2
+    n = len(cellTypes)
+    worldMatrix = [[0 for i in range(n)] for i in range(n)]
+    # print(worldMatrix)
+    for i in range(n):
+        for j in range(n):
+            if (cellTypes[i] == "easy"):
+                if (i==j):
+                    worldMatrix[i][j] = -1
+                else:
+                    worldMatrix[i][j] = 2
+
+            elif (cellTypes[i] == "neutral"):
+                if (i==j):
+                    worldMatrix[i][j] = -1
+                else:
+                    worldMatrix[i][j] = 1
+
+            elif (cellTypes[i] == "hard"):
+                if (i==j):
+                    worldMatrix[i][j] = -3
+                else:
+                    worldMatrix[i][j] = 1
+
+
+    return worldMatrix
+
+def get_probs(worldMatrix):
+    n = len(worldMatrix)
+    hiderProbs = [0 for i in range(n)]
+    seekerProbs = [0 for i in range(n)]
+
+    return hiderProbs, seekerProbs
+
+
 @app.route('/get-initial-game-data', methods=['POST'])
 def get_initial_game_data():
     # Apply LP and some stuff here then return the result
@@ -21,20 +73,31 @@ def get_initial_game_data():
     global gameConfig
     content = request.json
     gameConfig = content
-    print("Scores received:", content)
+
+    print("gameConfig received:", content)
+
+    newCellTypes = randomize_cell_types(gameConfig["worldSize"])
+    newWorldMatrix = generate_world_matrix(newCellTypes)
+    newHiderProbs, newSeekerProbs = get_probs(newWorldMatrix)
+
+    print(newCellTypes)
+    print(newWorldMatrix)
 
     data = {
-        "cellTypes" : [cellTypes[1], cellTypes[0], cellTypes[2], cellTypes[0]],
-        "worldMatrix" : [
-                        [-1,  1,  1,  1],
-                        [ 2, -1,  2,  2],
-                        [ 1,  1, -3,  1],
-                        [ 2,  2,  2, -1]
-                        ],
+        # "cellTypes" : [cellTypes[1], cellTypes[0], cellTypes[2], cellTypes[0]],
+        "cellTypes" : newCellTypes,
+        # "worldMatrix" : [
+        #                 [-1,  1,  1,  1],
+        #                 [ 2, -1,  2,  2],
+        #                 [ 1,  1, -3,  1],
+        #                 [ 2,  2,  2, -1]
+        #                 ],
+        "worldMatrix" : newWorldMatrix,
 
-        "hiderProbs" : [0.1, 0.4, 0.3, 0.2],
-        "seekerProbs": [0.25, 0.45, 0.05, 0.25],
-        
+        # "hiderProbs" : [0.1, 0.4, 0.3, 0.2],
+        # "seekerProbs": [0.25, 0.45, 0.05, 0.25],
+        "hiderProbs" : newHiderProbs,
+        "seekerProbs": newSeekerProbs,
     }
 
     return jsonify(data)
