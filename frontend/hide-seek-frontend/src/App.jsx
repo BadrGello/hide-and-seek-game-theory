@@ -79,6 +79,7 @@ function App() {
       worldSize,
       humanRole,
       gameMode : gameMode,
+      proximityScore:false,
     }
     setGameConfig(config)
     config.humanRole
@@ -108,7 +109,8 @@ function App() {
     
     const newPlayerScore = 5
     const newComputerScore = 7
-    const roundInfo = !gameData.turn ? "Player chose cell " + (index+1) : "Computer chose cell " + (index+1)  
+    const roundInfo = !gameData.turn ? "Player chose cell " + (index+1) : "Computer chose cell " + (index+1)
+    const theChosenCell=(index+1)  
     const playerWon = true
 
     setGameData(prevData => ({
@@ -118,6 +120,7 @@ function App() {
       playerScore : newPlayerScore,
       computerScore : newComputerScore,
       roundInfo : roundInfo,
+      theChosenCell:theChosenCell,
       playerRoundsWon : playerWon ? prevData.playerRoundsWon+1 : prevData.playerRoundsWon,
     }));
 
@@ -135,14 +138,15 @@ function App() {
 
     axios.post('http://127.0.0.1:5000/get-initial-game-data', config)
       .then(response => {
-        const { cellTypes, worldMatrix, hiderProbs, seekerProbs } = response.data;
+        const { cellTypes, worldMatrix, hiderProbs, seekerProbs,proximityScore } = response.data;
         console.log("Response: ", response)
         setGameData(prev => ({
           ...prev,
           cellTypes,
           worldMatrix,
           hiderProbs,
-          seekerProbs
+          seekerProbs,
+          proximityScore
         }));
       })
       .catch(error => {

@@ -1,9 +1,11 @@
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 import random
+from computer import computer
 
+print("yes it ran")
 app = Flask(__name__)
-CORS(app) 
+CORS(app)
 
 # Constants
 cellTypes = ["easy", "neutral", "hard"]
@@ -14,14 +16,16 @@ gameConfig = {
     "humanRole" : None,
     "worldSize" : None,
 }
-
-
+AIPlayer= None
+hiderScore=0
+seekerScore=0
 # random.randint(a, b) # return random int [a, b]
 # random.choice(my_list) # Random item from a list
 # random.sample(my_list, k)  # choose k unique elements (no duplicates)
 # random.choices(my_list, k=3, weights=[0.1, 0.2, 0.7]) # Random choices (with replacement and weights)
 
 def randomize_cell_types(n):
+    print("random")
     newCellTypes = []
     for i in range(n):
         newCellTypes.append(random.choice(cellTypes))
@@ -69,7 +73,7 @@ def get_probs(worldMatrix):
 @app.route('/get-initial-game-data', methods=['POST'])
 def get_initial_game_data():
     # Apply LP and some stuff here then return the result
-
+    global AIPlayer
     global gameConfig
     content = request.json
     gameConfig = content
@@ -79,9 +83,31 @@ def get_initial_game_data():
     newCellTypes = randomize_cell_types(gameConfig["worldSize"])
     newWorldMatrix = generate_world_matrix(newCellTypes)
     newHiderProbs, newSeekerProbs = get_probs(newWorldMatrix)
+    proximityScore=content.get("proximityScore")
+
+    if proximityScore:
+        print("proximity score")
+        for i in range(len(newWorldMatrix)):
+            for j in range(len(newWorldMatrix)):
+                if abs(i-j)==1:
+                    newWorldMatrix[i][j] *=0.5
+                elif abs(i-j)==2:
+                    newWorldMatrix[i][j] *=0.75
 
     print(newCellTypes)
     print(newWorldMatrix)
+
+    if content["humanRole"]=="hider":
+        AIPlayer=computer("seeker",newWorldMatrix)
+        AIPlayer.convertMatrixToLp()
+        newSeekerProbs=AIPlayer.probabilities.tolist()
+    else:
+        AIPlayer=computer("hider",newWorldMatrix)
+        AIPlayer.convertMatrixToLp()
+        newHiderProbs=AIPlayer.probabilities.tolist()
+    print(newHiderProbs)
+    print(newSeekerProbs)
+    
 
     data = {
         # "cellTypes" : [cellTypes[1], cellTypes[0], cellTypes[2], cellTypes[0]],
@@ -105,9 +131,29 @@ def get_initial_game_data():
 
 @app.route('/update-scores', methods=['POST'])
 def update_scores():
+    global AIPlayer
+    global hiderScore
+    global seekerScore
+    print("updating")
     content = request.json
     print("Data: ", content)
-    return jsonify({"status": "success"})
+    thisRound={
+        "hider":0,
+        "seeker":0
+    }
+    AIPlayedCell=AIPlayer.play()
+    thisRound[content["playerRole"]]=content["theChosenCell"]
+    thisRound[content["computerRole"]]=AIPlayedCell
+    hiderScore += content["worldMatrix"][thisRound["hider"]-1][thisRound["seeker"]-1]
+    seekerScore -= content["worldMatrix"][thisRound["hider"]-1][thisRound["seeker"]-1]
+    
+    return jsonify({"status": "success"
+                    ,"hiderScore":hiderScore
+                    ,"seekerScore":seekerScore
+                    ,"AIPlayedCell":AIPlayedCell
+                    })
 
 if __name__ == '__main__':
+    print("start")
     app.run(port=5000, debug=True)
+    print("end")
