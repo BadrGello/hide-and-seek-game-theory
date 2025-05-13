@@ -1,3 +1,4 @@
+import random
 import numpy as np
 from scipy.optimize import linprog
 class   computer:
@@ -6,6 +7,7 @@ class   computer:
         self.matrix= np.array(matrix)
         if self.role=="seeker":
             self.matrix = -1*self.matrix
+        self.probabilities=[]       #it will has values after convertMatrixToLP
 
     def convertMatrixToLp(self):
         n=len(self.matrix)
@@ -23,14 +25,22 @@ class   computer:
         for i in range(n):
             a_eq[0].append(1)
             bounds.append((0,None))
-        print(f"z {z}")
-        print(f"A {a}")
-        print(f"b {b}")
-        print(f"AEq {a_eq}")
-        print(f"bEq {b}")
-        print(f"bounds {bounds}")
         res = linprog(z, A_ub=a, b_ub=b, A_eq=a_eq, b_eq=b_eq, bounds=bounds, method='highs')
-        print(res)
+        self.probabilities=res.x[1:]
+        return{
+            "z": z,
+            "A": a,         #equations
+            "b": b,
+            "AEq": a_eq,    #equal equations
+            "bEq": b,
+            "bounds": bounds
+        }
+    
+    def play(self):         #choose number from 1 to n
+        n=len(self.matrix)
+        choice = random.choices(range(1, n+1), weights=self.probabilities, k=1)[0]
+        return  choice
 
 cp=computer("hider",[[3,-1,-3],[-2,4,-1],[-5,-6,2]])
 cp.convertMatrixToLp()
+print(cp.play())
