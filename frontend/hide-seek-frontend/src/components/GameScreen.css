@@ -1,0 +1,141 @@
+.prob-section {
+    margin-bottom: 1.5rem;
+  }
+  
+  .prob-bar {
+    display: flex;
+    align-items: center;
+    margin: 4px 0;
+  }
+  
+  .prob-bar span {
+    width: 60px;
+    font-size: 0.9rem;
+  }
+  
+  .bar {
+    height: 16px;
+    margin-left: 8px;
+    background: #999;
+    border-radius: 4px;
+    transition: width 0.3s;
+  }
+  .world {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+  }
+  
+  .cell {
+    width: 60px;
+    height: 60px;
+    margin: 4px;
+    border: 2px solid #ccc;
+    border-radius: 6px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: transform 0.2s;
+  }
+  
+  .cell:hover {
+    transform: scale(1.1);
+    border-color: #555;
+  }
+  
+  .cell.easy {
+    background-color: #d4edda;
+  }
+  
+  .cell.hard {
+    background-color: #f8d7da;
+  }
+  
+  .cell.neutral {
+    background-color: #d1ecf1;
+  }
+
+  .cell.disabled {
+    pointer-events: none;
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  
+  .game-screen {
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 24px;
+  background-color: #f4f6f8;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  font-family: 'Segoe UI', sans-serif;
+  text-align: center;
+}
+
+.game-screen h2 {
+  font-size: 28px;
+  color: #333;
+  margin-bottom: 20px;
+}
+
+.game-info {
+  background-color: #ffffff;
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.game-info p {
+  margin: 8px 0;
+  font-size: 18px;
+  color: #444;
+}
+
+.reset-btn {
+  padding: 10px 24px;
+  font-size: 16px;
+  background-color: #ff5f57;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.reset-btn:hover {
+  background-color: #e04845;
+}
+
+.matrix-container {
+    overflow-x: auto;
+    margin: 24px auto;
+    max-width: 600px;
+  }
+  
+  .game-matrix {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: center;
+    font-size: 16px;
+    background-color: #fff;
+  }
+  
+  .game-matrix th,
+  .game-matrix td {
+    border: 1px solid #ccc;
+    padding: 8px 12px;
+  }
+  
+  .game-matrix thead th {
+    background-color: #f0f0f0;
+    font-weight: bold;
+  }
+  
+  .game-matrix tbody th {
+    background-color: #f0f0f0;
+  }
+  
