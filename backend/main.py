@@ -17,6 +17,7 @@ gameConfig = {
     "worldSize" : None,
 }
 AIPlayer= None
+AIPlayer2=None
 hiderScore=0
 seekerScore=0
 # random.randint(a, b) # return random int [a, b]
@@ -74,6 +75,7 @@ def get_probs(worldMatrix):
 def get_initial_game_data():
     # Apply LP and some stuff here then return the result
     global AIPlayer
+    global AIPlayer2
     global gameConfig
     content = request.json
     gameConfig = content
@@ -101,10 +103,17 @@ def get_initial_game_data():
         AIPlayer=computer("seeker",newWorldMatrix)
         AIPlayer.convertMatrixToLp()
         newSeekerProbs=AIPlayer.probabilities.tolist()
+        AIPlayer2=computer("hider",newWorldMatrix)
+        AIPlayer2.convertMatrixToLp()
+        newHiderProbs=AIPlayer2.probabilities.tolist()
     else:
         AIPlayer=computer("hider",newWorldMatrix)
         AIPlayer.convertMatrixToLp()
         newHiderProbs=AIPlayer.probabilities.tolist()
+        AIPlayer2=computer("seeker",newWorldMatrix)
+        AIPlayer2.convertMatrixToLp()
+        newSeekerProbs=AIPlayer2.probabilities.tolist()
+    
     print(newHiderProbs)
     print(newSeekerProbs)
     
