@@ -3,6 +3,7 @@ import MainMenu from "./components/MainMenu";
 import './App.css'
 import HumanVsAISetup from './components/HumanVsAISetup';
 import GameScreen from './components/GameScreen.jsx';
+import axios from 'axios';
 
 const gameModeConst = {
   human : "human",
@@ -24,6 +25,7 @@ const initialGameConfig = {
   gameMode : null,
   humanRole : null,
   worldSize : null,
+  // totalRounds : null,
 }
 
 
@@ -81,6 +83,8 @@ function App() {
       playerRole : config.humanRole,
       computerRole : config.humanRole === roleConst.hider ? roleConst.seeker : roleConst.hider,
     }));
+
+    postGameConfig()
     
     // console.log(gameConfig)
 
@@ -114,9 +118,42 @@ function App() {
 
     console.log(gameData);
     
-
-
   };
+
+  const postGameData = () => {
+    axios.post('http://127.0.0.1:5000/get-initial-game-data', {
+      playerScore: 5,
+      computerScore: 7
+    })
+    .then(res => console.log(res.data))
+    .catch(err => console.error(err));
+    
+
+  }
+
+  const postGameConfig = () => {
+
+    axios.post('http://127.0.0.1:5000/get-initial-game-data', gameConfig)
+      .then(response => {
+        const { cellTypes, worldMatrix, hiderProbs, seekerProbs } = response.data;
+        console.log("Response: ", response)
+        setGameData(prev => ({
+          ...prev,
+          cellTypes,
+          worldMatrix,
+          hiderProbs,
+          seekerProbs
+        }));
+      })
+      .catch(error => {
+        console.error("Error getting initial game data:", error);
+      });
+
+  }
+
+  const postResetGame = () => {
+
+  }
   
   return (
     <>
