@@ -1,33 +1,50 @@
 import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import MainMenu from "./components/MainMenu";
 import './App.css'
+import HumanVsAISetup from './components/HumanVsAISetup';
+
+const gameModeConst = {
+  human : "human",
+  simulation : "simulation",
+}
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [gameMode, setGameMode] = useState(null);
+  const [gameConfig, setGameConfig] = useState({
+    humanRole : null,
+    worldSize : null,
+  });
+
+  const [gameData, setGameData] = useState(null);
+
+  const handleSelectMode = (selectedMode) => {
+    setGameMode(selectedMode);
+    console.log("Selected mode:", selectedMode);
+  };
+
+  const handleOnStart = (config) => {
+    setGameConfig(config)
+    // console.log(gameConfig)
+
+  }
 
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
+      {!gameMode && (
+        <MainMenu onSelectMode={handleSelectMode} /> 
+        
+      )}
+    
+      {!gameConfig.humanRole && gameMode == gameModeConst.human && (
+        <HumanVsAISetup onStart={handleOnStart} />
+      )}
+
+      {/* Game started */}
+      {gameConfig.humanRole && (
+        <h3>Game Started: Human Role: {gameConfig.humanRole}, World Size: {gameConfig.worldSize}</h3>
+      )}
+
+
     </>
   )
 }
