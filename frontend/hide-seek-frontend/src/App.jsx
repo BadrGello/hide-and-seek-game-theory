@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import MainMenu from "./components/MainMenu";
 import './App.css'
 import HumanVsAISetup from './components/HumanVsAISetup';
@@ -21,11 +21,19 @@ const cellType = {
   hard : "hard",
 }
 
+const scoreModeCosnt = {
+  default : "default",
+  proximity : "proximity",
+  proximity2D : "proximity2D",
+}
+
 const initialGameConfig = {
   gameMode : null,
   humanRole : null,
   worldSize : null,
-  // totalRounds : null,
+  maxRounds : null,
+  isEndless : null,
+  scoreMode : null,
 }
 
 
@@ -51,6 +59,9 @@ const initialGameData = {
 
   roundInfo : "",
 
+  theChosenCell : null,
+  AIPlayedCell : null,
+
   cellTypes : cellTypesEx,
   worldMatrix : worldMatrixEX ,
 
@@ -74,16 +85,19 @@ function App() {
   };
 
   // Human mode
-  const handleOnStart = ({worldSize, humanRole}) => {
+  const handleOnStart = ({worldSize, humanRole, maxRounds, isEndless, scoreMode}) => {
     const config = {
       worldSize,
       humanRole,
       gameMode : gameMode,
-      proximityScore:false,
+      isEndless : isEndless,
+      maxRounds : maxRounds,
+      scoreMode : scoreMode,
+      proximityScore : scoreMode == scoreModeCosnt.proximity ? true : false,
     }
+
     setGameConfig(config)
-    config.humanRole
-    config.worldSize
+
     setGameData(prevData => ({
       ...prevData,
       playerRole : config.humanRole,
@@ -103,33 +117,52 @@ function App() {
     setGameData(initialGameData);
   };
 
+  const [shouldPost, setShouldPost] = useState(false);
+
   // In human mode only
   const handleCellClick = (index) => {
     console.log("Clicked on place:", index + 1);
-    
-    const newPlayerScore = 5
-    const newComputerScore = 7
-    const roundInfo = !gameData.turn ? "Player chose cell " + (index+1) : "Computer chose cell " + (index+1)
+
     const theChosenCell=(index+1)  
-    const playerWon = true
 
     setGameData(prevData => ({
       ...prevData,
-      round: prevData.round + 1,
-      turn : !prevData.turn,
-      playerScore : newPlayerScore,
-      computerScore : newComputerScore,
-      roundInfo : roundInfo,
-      theChosenCell:theChosenCell,
-      playerRoundsWon : playerWon ? prevData.playerRoundsWon+1 : prevData.playerRoundsWon,
+      theChosenCell : theChosenCell,
     }));
-
+    
+    setShouldPost(true)
+    
     console.log(gameData);
     
   };
 
+  useEffect(() => {
+    if (shouldPost) {
+      postGameData();
+      setShouldPost(false);
+    }
+  }, [gameData, shouldPost]);
+  
   const postGameData = () => {
-    
+    axios.post('http://127.0.0.1:5000/update-scores', gameData)
+      .then(response => {
+        const { status, hiderScore, seekerScore, AIPlayedCell, hiderWon } = response.data;
+        console.log("Response: ", response)
+        setGameData(prev => ({
+          ...prev,
+          round: prev.round + 1,
+          playerScore : prev.playerRole == roleConst.hider ? hiderScore : seekerScore,
+          computerScore : prev.computerRole == roleConst.hider ? hiderScore : seekerScore,
+          AIPlayedCell : AIPlayedCell,
+          playerRoundsWon : prev.playerRole == roleConst.hider && hiderWon || prev.playerRole == roleConst.seeker && !hiderWon  ? prev.playerRoundsWon+1 : prev.playerRoundsWon,
+          roundInfo : prev.playerRole == roleConst.hider ? 
+                                "Hider chose cell " + (prev.theChosenCell) + " | Seeker chose cell " + (AIPlayedCell) :
+                                "Hider chose cell " + (AIPlayedCell) + " | Seeker chose cell " + (prev.theChosenCell)
+        }));
+      })
+      .catch(error => {
+        console.error("Error getting initial game data:", error);
+      });
     
 
   }
@@ -156,7 +189,14 @@ function App() {
   }
 
   const postResetGame = () => {
-
+    axios.post('http://127.0.0.1:5000/game_reset', config)
+      .then(response => {
+        const data = response.data;
+        console.log("Response: ", response)
+      })
+      .catch(error => {
+        console.error("Error reseting:", error);
+      });
   }
   
   return (
@@ -174,8 +214,6 @@ function App() {
       {gameConfig.humanRole && (
         // <h3>Game Started: Human Role: {gameConfig.humanRole}, World Size: {gameConfig.worldSize}</h3>
         <GameScreen
-          round={gameData.round}
-          totalRounds={gameData.totalRounds}
           turn={gameData.turn}
           playerRole={gameData.playerRole}
           computerRole={gameData.computerRole}
@@ -191,6 +229,11 @@ function App() {
 
           hiderProbs={gameData.hiderProbs}
           seekerProbs={gameData.seekerProbs}
+
+          round={gameData.round}
+          maxRounds={gameConfig.maxRounds}
+          isEndless={gameConfig.isEndless}
+          proximityScore={gameConfig.proximityScore}
 
           onCellClick={handleCellClick}
           onReset={handleReset}

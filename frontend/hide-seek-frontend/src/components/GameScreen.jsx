@@ -3,8 +3,7 @@ import React from "react";
 import "./GameScreen.css";
 
 const GameScreen = ({
-    round,
-    totalRounds,
+    
     turn,
     playerRole,
     computerRole,
@@ -21,16 +20,24 @@ const GameScreen = ({
     hiderProbs,
     seekerProbs,
 
+    round,
+    maxRounds,
+    isEndless,
+    proximityScore,
+
+
     onCellClick,
     onReset,
 }) => {
 
+    const gameEnded = round > maxRounds && !isEndless
   return (
     <div className="game-screen">
         <h2>Hide and Seek Game</h2>
 
         <div className="game-info">
-            <p>Round: {round} / {totalRounds}</p>
+            {!isEndless && (<p>Round: {round} / {maxRounds}</p>)}
+            {isEndless && (<p>Round: {round}</p>)}
             <p>Turn: {turn === false ? `Player's Turn (${playerRole})` : `Computer's Turn (${computerRole})`}</p>
             <p>Player Rounds Won: {playerRoundsWon} | Computer Rounds Won: {round-playerRoundsWon-1}</p>
             <p>Player Score: {playerScore} | Computer Score: {computerScore}</p>
@@ -43,8 +50,8 @@ const GameScreen = ({
             key={index}
             className={`cell ${type}`}
             onClick={() => {
-                // if (!turn) onCellClick(index)
-                    onCellClick(index)
+                if (!gameEnded) onCellClick(index)
+                    // onCellClick(index)
                 }}
             >
             <span>{index + 1}</span>
@@ -62,14 +69,14 @@ const GameScreen = ({
             <tr>
                 <th></th>
                 {seekerProbs.map((prob, j) => (
-                <th key={`sp-${j}`}>S{j + 1} <br />({prob})</th>
+                <th key={`sp-${j}`}>S{j + 1} <br />({Number(prob).toFixed(3)})</th>
                 ))}
             </tr>
             </thead>
             <tbody>
             {worldMatrix.map((row, i) => (
                 <tr key={`row-${i}`}>
-                <th>H{i + 1} <br />({hiderProbs[i]})</th>
+                <th>H{i + 1} <br />({Number(hiderProbs[i]).toFixed(3)})</th>
                 {row.map((value, j) => (
                     <td key={`cell-${i}-${j}`}>{value}</td>
                 ))}

@@ -153,16 +153,31 @@ def update_scores():
     AIPlayedCell=AIPlayer.play()
     thisRound[content["playerRole"]]=content["theChosenCell"]
     thisRound[content["computerRole"]]=AIPlayedCell
-    hiderScore += content["worldMatrix"][thisRound["hider"]-1][thisRound["seeker"]-1]
-    seekerScore -= content["worldMatrix"][thisRound["hider"]-1][thisRound["seeker"]-1]
+    print(thisRound)
+    RoundScore = content["worldMatrix"][thisRound["hider"]-1][thisRound["seeker"]-1]
+
+    hiderScore += RoundScore
+    seekerScore -= RoundScore
+
+    hiderWon = False
+
+    if (RoundScore>0):
+        hiderWon = True
+    
     
     return jsonify({"status": "success"
                     ,"hiderScore":hiderScore
                     ,"seekerScore":seekerScore
                     ,"AIPlayedCell":AIPlayedCell
+                    ,"hiderWon":hiderWon
                     })
 
 if __name__ == '__main__':
     print("start")
     app.run(port=5000, debug=True)
     print("end")
+
+
+@app.route('/game_reset', methods=['POST'])
+def game_reset():
+    pass

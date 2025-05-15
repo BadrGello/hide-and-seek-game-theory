@@ -5,18 +5,27 @@ const role = {
     seeker : "seeker",
 }
 
+const scoreModeCosnt = {
+    default : "default",
+    proximity : "proximity",
+    proximity2D : "proximity2D",
+}
+
 function HumanVsAISetup({ onStart  }){
 
     // World size
-    const [worldSize, setWorldSize] = useState(2);
+    const [worldSize, setWorldSize] = useState(3);
     // Human role
     const [humanRole, setHumanRole] = useState(role.hider);
+    // Number of Rounds
+    const [maxRounds, setMaxRounds] = useState(5);
+    // Endless rounds
+    const [isEndless, setIsEndless] = useState(false);
+    // Bonus
+    const [scoreMode, setScoreMode] = useState(scoreModeCosnt.default);
 
     const handleStart = () => {
-        if (worldSize < 2) {
-            alert("World size must be at least 2");
-        }
-        onStart({worldSize, humanRole}) 
+        onStart({worldSize, humanRole, maxRounds, isEndless, scoreMode}) 
     }    
 
     return (
@@ -40,6 +49,38 @@ function HumanVsAISetup({ onStart  }){
                 value={worldSize}
                 onChange={(e) => setWorldSize(parseInt(e.target.value))}
                 />
+            </div>
+
+            <div className="setup-option">
+                <label>
+                    <input
+                    type="checkbox"
+                    checked={isEndless}
+                    onChange={(e) => setIsEndless(e.target.checked)}
+                    />
+                    Endless Rounds
+                </label>
+                </div>
+
+            <div className="setup-option">
+                <label>Number of Rounds:</label>
+                <input
+                    type="number"
+                    min="1"
+                    value={maxRounds}
+                    disabled={isEndless}
+                    onChange={(e) => setMaxRounds(parseInt(e.target.value))}
+                />
+            </div>
+
+
+            <div className="setup-option">
+                <label>Scoring Mode:</label>
+                <select value={scoreMode} onChange={(e) => setScoreMode(e.target.value)}>
+                <option value= {scoreModeCosnt.default} >Default</option>
+                <option value= {scoreModeCosnt.proximity} >Proximity</option>
+                <option value= {scoreModeCosnt.proximity2D} >Proximity 2D</option>
+                </select>
             </div>
 
             <button onClick={handleStart}>Start Game</button>
