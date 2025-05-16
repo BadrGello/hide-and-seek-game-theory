@@ -110,6 +110,7 @@
   border-radius: 10px;
   cursor: pointer;
   transition: background-color 0.2s ease;
+  margin-bottom: 12px;
 }
 
 .reset-btn:hover {
@@ -126,6 +127,7 @@
 .matrix-container {
   display: inline-block; /* Let table define width */
   min-width: max-content; /* Prevent shrinking */
+  margin-bottom: 8px;
 }
 
 .game-matrix {
