@@ -206,7 +206,7 @@ function App() {
   }
 
   const postResetGame = () => {
-    axios.post('http://127.0.0.1:5000/game_reset', "reset")
+    axios.post('http://127.0.0.1:5000/game_reset', {str : "reset"})
       .then(response => {
         const data = response.data;
         console.log("Response: ", response)
