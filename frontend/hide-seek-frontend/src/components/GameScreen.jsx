@@ -62,8 +62,9 @@ const GameScreen = ({
 
       <button className="reset-btn" onClick={onReset}>Reset Game</button>
 
-
+    
     <div className="matrix-container">
+        <div className="matrix-wrapper">
         <table className="game-matrix">
             <thead>
             <tr>
@@ -84,6 +85,7 @@ const GameScreen = ({
             ))}
             </tbody>
         </table>
+        </div>
     </div>
 
     </div>

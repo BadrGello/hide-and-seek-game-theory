@@ -119,24 +119,13 @@ def get_initial_game_data():
     
 
     data = {
-        # "cellTypes" : [cellTypes[1], cellTypes[0], cellTypes[2], cellTypes[0]],
         "cellTypes" : newCellTypes,
-        # "worldMatrix" : [
-        #                 [-1,  1,  1,  1],
-        #                 [ 2, -1,  2,  2],
-        #                 [ 1,  1, -3,  1],
-        #                 [ 2,  2,  2, -1]
-        #                 ],
         "worldMatrix" : newWorldMatrix,
-
-        # "hiderProbs" : [0.1, 0.4, 0.3, 0.2],
-        # "seekerProbs": [0.25, 0.45, 0.05, 0.25],
         "hiderProbs" : newHiderProbs,
         "seekerProbs": newSeekerProbs,
     }
 
     return jsonify(data)
-    # return jsonify({"status": "success"})
 
 @app.route('/update-scores', methods=['POST'])
 def update_scores():
@@ -172,12 +161,55 @@ def update_scores():
                     ,"hiderWon":hiderWon
                     })
 
-if __name__ == '__main__':
-    print("start")
-    app.run(port=5000, debug=True)
-    print("end")
+@app.route('/get_simulation_results', methods=['POST'])
+def get_simulation_results():
+    content = request.json
+    print("get_simulation_results Data: ", content)
+    global gameConfig
+    maxRounds = gameConfig["maxRounds"]
+    worldSize = gameConfig["worldSize"]
+    
+    # Results
+    # each index is a round
+    # each round should contain
+    # 1) Number of rounds hider and seeker won so far
+    # 2) Hider score and seeker score so far
+    # 3) What position the hider played and the seeker played
+    results = []
+
+
+    for i in range(maxRounds):
+        
+        # Stuff....
+
+        results.append({
+            "hiderRoundsWon" : 0,
+            "seekerRoundsWon" : 0,
+            "hiderScore" : 0,
+            "seekerScore" : 0,
+            "hiderPlayedCell" : 0,
+            "seekerPlayedCell" : 0,
+        })
+
+    return jsonify({"status" : "success",
+                    "simulationResults" : results, 
+                    })
 
 
 @app.route('/game_reset', methods=['POST'])
 def game_reset():
-    pass
+    content = request.json
+    print("game_reset Data: ", content)
+
+    global AIPlayer, AIPlayer2, hiderScore, seekerScore    
+    AIPlayer= None
+    AIPlayer2=None
+    hiderScore=0
+    seekerScore=0
+
+    return jsonify({"status": "success"})
+
+if __name__ == '__main__':
+    print("start")
+    app.run(port=5000, debug=True)
+    print("end")

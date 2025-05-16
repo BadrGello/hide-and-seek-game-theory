@@ -11,7 +11,7 @@ const scoreModeCosnt = {
     proximity2D : "proximity2D",
 }
 
-function HumanVsAISetup({ onStart  }){
+function SubMenuSetup({ onStart, simulationMode }){
 
     // World size
     const [worldSize, setWorldSize] = useState(3);
@@ -31,15 +31,16 @@ function HumanVsAISetup({ onStart  }){
     return (
         <>
             <div className="setup-container">
-            <h2>Human vs Computer Setup</h2>
+            {!simulationMode && (<h2>Human vs Computer Setup</h2>)}
+            {simulationMode && (<h2>Simulation Setup</h2>)}
 
-            <div className="setup-option">
+            {!simulationMode && (<div className="setup-option">
                 <label>Choose Your Role:</label>
                 <select value={humanRole} onChange={(e) => setHumanRole(e.target.value)}>
                 <option value= {role.hider} >Hider</option>
                 <option value= {role.seeker} >Seeker</option>
                 </select>
-            </div>
+            </div>) }
 
             <div className="setup-option">
                 <label>World Size (N):</label>
@@ -51,7 +52,7 @@ function HumanVsAISetup({ onStart  }){
                 />
             </div>
 
-            <div className="setup-option">
+            {!simulationMode && (<div className="setup-option">
                 <label>
                     <input
                     type="checkbox"
@@ -60,7 +61,7 @@ function HumanVsAISetup({ onStart  }){
                     />
                     Endless Rounds
                 </label>
-                </div>
+                </div>)}
 
             <div className="setup-option">
                 <label>Number of Rounds:</label>
@@ -90,4 +91,4 @@ function HumanVsAISetup({ onStart  }){
 
 }
 
-export default HumanVsAISetup;
+export default SubMenuSetup;

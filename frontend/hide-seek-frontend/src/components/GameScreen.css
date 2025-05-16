@@ -116,26 +116,32 @@
   background-color: #e04845;
 }
 
+.matrix-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  padding: 0 12px;
+  box-sizing: border-box;
+}
+
 .matrix-container {
-    overflow-x: auto;
-    margin: 24px auto;
-    max-width: 600px;
-  }
-  
-  .game-matrix {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: center;
-    font-size: 16px;
-    background-color: #fff;
-  }
-  
-  .game-matrix th,
-  .game-matrix td {
-    border: 1px solid #ccc;
-    padding: 8px 12px;
-  }
-  
+  display: inline-block; /* Let table define width */
+  min-width: max-content; /* Prevent shrinking */
+}
+
+.game-matrix {
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 16px;
+  background-color: #fff;
+}
+
+.game-matrix th,
+.game-matrix td {
+  border: 1px solid #ccc;
+  padding: 8px 12px;
+  white-space: nowrap; /* Prevent text wrapping */
+}
+
   .game-matrix thead th {
     background-color: #f0f0f0;
     font-weight: bold;
@@ -143,5 +149,31 @@
   
   .game-matrix tbody th {
     background-color: #f0f0f0;
+  }
+  
+  .final-round {
+    background-color: #fffae6;
+    font-weight: bold;
+  }
+  
+  .final-summary {
+    background-color: #fffae6;
+    border: 1px solid #ccc;
+    padding: 12px;
+    margin-bottom: 16px;
+    font-size: 16px;
+    border-radius: 4px;
+  }
+  
+  .final-summary h3 {
+    margin-top: 0;
+    margin-bottom: 8px;
+    font-size: 18px;
+  }
+  
+  .summary-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
   }
   

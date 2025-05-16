@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import MainMenu from "./components/MainMenu";
 import './App.css'
-import HumanVsAISetup from './components/HumanVsAISetup';
+import SubMenuSetup from './components/SubMenuSetup.jsx';
 import GameScreen from './components/GameScreen.jsx';
 import axios from 'axios';
+import SimulationScreen from './components/SimulationScreen.jsx';
 
 const gameModeConst = {
   human : "human",
@@ -63,10 +64,14 @@ const initialGameData = {
   AIPlayedCell : null,
 
   cellTypes : cellTypesEx,
-  worldMatrix : worldMatrixEX ,
+  worldMatrix : worldMatrixEX,
+  // cellTypes : null,
+  // worldMatrix : null,
 
   hiderProbs : [0.2, 0.3, 0.1, 0.4],
   seekerProbs : [0.25, 0.25, 0.25, 0.25],
+  // hiderProbs : null,
+  // seekerProbs : null,
 
 }
 
@@ -79,21 +84,27 @@ function App() {
 
   const [gameData, setGameData] = useState(initialGameData);
 
+  const [showSubMenu, setShowSubMenu] = useState(false);
+
+  const [simulationResults, setSimulationResults] = useState(null);
+
   const handleSelectMode = (selectedMode) => {
     setGameMode(selectedMode);
-    console.log("Selected mode:", selectedMode);
+    setShowSubMenu(true);
+    // console.log("Selected mode:", selectedMode);
   };
 
-  // Human mode
+  
   const handleOnStart = ({worldSize, humanRole, maxRounds, isEndless, scoreMode}) => {
     const config = {
+      gameMode : gameMode,
       worldSize,
       humanRole,
-      gameMode : gameMode,
       isEndless : isEndless,
       maxRounds : maxRounds,
       scoreMode : scoreMode,
       proximityScore : scoreMode == scoreModeCosnt.proximity ? true : false,
+      proximityScore2D : scoreMode == scoreModeCosnt.proximity2D ? true : false,
     }
 
     setGameConfig(config)
@@ -105,6 +116,12 @@ function App() {
     }));
 
     postGameConfig(config)
+
+    setShowSubMenu(false);
+
+    if (gameMode == gameModeConst.simulation){
+      getSimulationResults();
+    }
     
     // console.log(gameConfig)
 
@@ -115,6 +132,7 @@ function App() {
     setGameConfig(initialGameConfig);
     setGameMode(null);
     setGameData(initialGameData);
+    postResetGame();
   };
 
   const [shouldPost, setShouldPost] = useState(false);
@@ -171,7 +189,7 @@ function App() {
 
     axios.post('http://127.0.0.1:5000/get-initial-game-data', config)
       .then(response => {
-        const { cellTypes, worldMatrix, hiderProbs, seekerProbs,proximityScore } = response.data;
+        const { cellTypes, worldMatrix, hiderProbs, seekerProbs } = response.data;
         console.log("Response: ", response)
         setGameData(prev => ({
           ...prev,
@@ -179,7 +197,6 @@ function App() {
           worldMatrix,
           hiderProbs,
           seekerProbs,
-          proximityScore
         }));
       })
       .catch(error => {
@@ -189,13 +206,27 @@ function App() {
   }
 
   const postResetGame = () => {
-    axios.post('http://127.0.0.1:5000/game_reset', config)
+    axios.post('http://127.0.0.1:5000/game_reset', "reset")
       .then(response => {
         const data = response.data;
         console.log("Response: ", response)
       })
       .catch(error => {
         console.error("Error reseting:", error);
+      });
+  }
+
+  const getSimulationResults = () => {
+    axios.post('http://127.0.0.1:5000/get_simulation_results', {str : "simulate"})
+      .then(response => {
+        const data = response.data;
+        console.log("Response: ", response)
+        setSimulationResults(data.simulationResults)
+
+
+      })
+      .catch(error => {
+        console.error("Error getting simulation data:", error);
       });
   }
   
@@ -206,13 +237,12 @@ function App() {
         
       )}
     
-      {!gameConfig.humanRole && gameMode == gameModeConst.human && (
-        <HumanVsAISetup onStart={handleOnStart} />
+      {showSubMenu && (
+        <SubMenuSetup onStart={handleOnStart} simulationMode={gameMode == gameModeConst.simulation}/>
       )}
 
       {/* Game started */}
-      {gameConfig.humanRole && (
-        // <h3>Game Started: Human Role: {gameConfig.humanRole}, World Size: {gameConfig.worldSize}</h3>
+      {gameConfig.gameMode == gameModeConst.human && (
         <GameScreen
           turn={gameData.turn}
           playerRole={gameData.playerRole}
@@ -241,6 +271,24 @@ function App() {
 
       )}
 
+      {/* Simulation started */}
+      {gameConfig.gameMode == gameModeConst.simulation && simulationResults &&  (
+        <SimulationScreen
+
+          simulationResults={simulationResults}
+
+          cellTypes={gameData.cellTypes}
+          worldMatrix={gameData.worldMatrix}
+
+          hiderProbs={gameData.hiderProbs}
+          seekerProbs={gameData.seekerProbs}
+      
+          maxRounds={gameConfig.maxRounds}
+        
+          onReset={handleReset}
+        />
+
+      )}
 
     </>
   )
