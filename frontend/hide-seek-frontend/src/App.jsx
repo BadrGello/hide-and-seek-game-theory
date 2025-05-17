@@ -217,7 +217,7 @@ function App() {
   }
 
   const getSimulationResults = () => {
-    axios.post('http://127.0.0.1:5000/get_simulation_results', {str : "simulate"})
+    axios.post('http://127.0.0.1:5000/get_simulation_results', {worldMatrix : gameData.worldMatrix})
       .then(response => {
         const data = response.data;
         console.log("Response: ", response)

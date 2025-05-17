@@ -81,11 +81,18 @@ def get_initial_game_data():
     gameConfig = content
 
     print("gameConfig received:", content)
-
-    newCellTypes = randomize_cell_types(gameConfig["worldSize"])
-    newWorldMatrix = generate_world_matrix(newCellTypes)
-    newHiderProbs, newSeekerProbs = get_probs(newWorldMatrix)
+    
     proximityScore=content.get("proximityScore")
+    proximityScore2D=content.get("proximityScore2D")
+    if proximityScore2D:
+        newCellTypes = randomize_cell_types(gameConfig["worldSize"]**2)
+    else:
+        newCellTypes = randomize_cell_types(gameConfig["worldSize"])
+
+    newWorldMatrix = generate_world_matrix(newCellTypes)
+
+    newHiderProbs, newSeekerProbs = get_probs(newWorldMatrix)
+    
 
     if proximityScore:
         print("proximity score")
@@ -94,6 +101,21 @@ def get_initial_game_data():
                 if abs(i-j)==1:
                     newWorldMatrix[i][j] *=0.5
                 elif abs(i-j)==2:
+                    newWorldMatrix[i][j] *=0.75
+
+    if  proximityScore2D:
+        n=len(newWorldMatrix)**0.5
+        for i in range(len(newWorldMatrix)):
+            for j in range(len(newWorldMatrix)):
+                i1 =(int)(i/n)
+                j1 =i%n
+                i2 =(int)(j/n)
+                j2 =j%n
+                idiff=abs(i1-i2)
+                jdiff=abs(j1-j2)
+                if (idiff+jdiff)==1:
+                    newWorldMatrix[i][j] *=0.5
+                elif (idiff+jdiff)==2:
                     newWorldMatrix[i][j] *=0.75
 
     print(newCellTypes)
@@ -163,12 +185,15 @@ def update_scores():
 
 @app.route('/get_simulation_results', methods=['POST'])
 def get_simulation_results():
+    print("simulation")
     content = request.json
     print("get_simulation_results Data: ", content)
     global gameConfig
+    global hiderScore
+    global seekerScore
     maxRounds = gameConfig["maxRounds"]
     worldSize = gameConfig["worldSize"]
-    
+    print("game config",gameConfig)
     # Results
     # each index is a round
     # each round should contain
@@ -176,19 +201,30 @@ def get_simulation_results():
     # 2) Hider score and seeker score so far
     # 3) What position the hider played and the seeker played
     results = []
-
-
+    hiderWon=0
+    seekerWon=0
     for i in range(maxRounds):
-        
+        AI1PlayedCell=AIPlayer.play()
+        AI2PlayedCell=AIPlayer2.play()
+        RoundScore = content["worldMatrix"][AI2PlayedCell-1][AI1PlayedCell-1]
+
+        hiderScore += RoundScore
+        seekerScore -= RoundScore
+
+
+        if (RoundScore>0):
+            hiderWon += 1
+        else :
+            seekerWon +=1
         # Stuff....
 
         results.append({
-            "hiderRoundsWon" : 0,
-            "seekerRoundsWon" : 0,
-            "hiderScore" : 0,
-            "seekerScore" : 0,
-            "hiderPlayedCell" : 0,
-            "seekerPlayedCell" : 0,
+            "hiderRoundsWon" : hiderWon,
+            "seekerRoundsWon" : seekerWon,
+            "hiderScore" : hiderScore,
+            "seekerScore" : seekerScore,
+            "hiderPlayedCell" : AI2PlayedCell,
+            "seekerPlayedCell" : AI1PlayedCell,
         })
 
     return jsonify({"status" : "success",
