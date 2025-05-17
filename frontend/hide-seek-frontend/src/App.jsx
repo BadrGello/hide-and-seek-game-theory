@@ -120,7 +120,7 @@ function App() {
     setShowSubMenu(false);
 
     if (gameMode == gameModeConst.simulation){
-      getSimulationResults();
+      // getSimulationResults();
     }
     
     // console.log(gameConfig)
@@ -160,7 +160,7 @@ function App() {
       setShouldPost(false);
     }
   }, [gameData, shouldPost]);
-  
+
   const postGameData = () => {
     axios.post('http://127.0.0.1:5000/update-scores', gameData)
       .then(response => {
@@ -191,6 +191,9 @@ function App() {
       .then(response => {
         const { cellTypes, worldMatrix, hiderProbs, seekerProbs } = response.data;
         console.log("Response: ", response)
+        if (gameMode == gameModeConst.simulation){
+          getSimulationResults(worldMatrix)
+        }
         setGameData(prev => ({
           ...prev,
           cellTypes,
@@ -216,8 +219,8 @@ function App() {
       });
   }
 
-  const getSimulationResults = () => {
-    axios.post('http://127.0.0.1:5000/get_simulation_results', {worldMatrix : gameData.worldMatrix})
+  const getSimulationResults = (worldMatrixIn) => {
+    axios.post('http://127.0.0.1:5000/get_simulation_results', {worldMatrix : worldMatrixIn})
       .then(response => {
         const data = response.data;
         console.log("Response: ", response)
