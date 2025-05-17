@@ -263,7 +263,7 @@ function App() {
           round={gameData.round}
           maxRounds={gameConfig.maxRounds}
           isEndless={gameConfig.isEndless}
-          proximityScore={gameConfig.proximityScore}
+          scoreMode={gameConfig.scoreMode}
 
           onCellClick={handleCellClick}
           onReset={handleReset}
@@ -282,6 +282,8 @@ function App() {
 
           hiderProbs={gameData.hiderProbs}
           seekerProbs={gameData.seekerProbs}
+
+          scoreMode={gameConfig.scoreMode}
       
           maxRounds={gameConfig.maxRounds}
         

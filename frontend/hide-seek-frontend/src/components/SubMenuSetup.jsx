@@ -43,7 +43,7 @@ function SubMenuSetup({ onStart, simulationMode }){
             </div>) }
 
             <div className="setup-option">
-                <label>World Size (N):</label>
+                <label>World Size (N{scoreMode == scoreModeCosnt.proximity2D ? "*N" : ""}):</label>
                 <input
                 type="number"
                 min="2"

@@ -23,7 +23,7 @@ const GameScreen = ({
     round,
     maxRounds,
     isEndless,
-    proximityScore,
+    scoreMode,
 
 
     onCellClick,
@@ -31,6 +31,12 @@ const GameScreen = ({
 }) => {
 
     const gameEnded = round > maxRounds && !isEndless
+    const getGridColumns = () => {
+        if (scoreMode === "proximity2D") {
+            return Math.ceil(Math.sqrt(cellTypes.length));;
+          }
+        return "auto"; 
+    }
   return (
     <div className="game-screen">
         <h2>Hide and Seek Game</h2>
@@ -44,18 +50,21 @@ const GameScreen = ({
             <p>Last Round Info: {roundInfo} </p>
         </div>
 
-        <div className="world">
-        {cellTypes.map((type, index) => (
+        <div className={`world ${scoreMode === "proximity2D" ? "grid-mode" : ""}`}
+            style={{
+                gridTemplateColumns: `repeat(${getGridColumns()}, 80px)`,
+            }}>
+                
+            {cellTypes.map((type, index) => (
             <div
-            key={index}
-            className={`cell ${type}`}
-            onClick={() => {
-                if (!gameEnded) onCellClick(index)
-                    // onCellClick(index)
+                key={index}
+                className={`cell ${type}`}
+                onClick={() => {
+                    if (!gameEnded) onCellClick(index);
                 }}
             >
-            <span>{index + 1}</span>
-            <span className="type">{type}</span>
+                <span>{index + 1}</span>
+                <span className="type">{type}</span>
             </div>
         ))}
         </div>

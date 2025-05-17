@@ -20,12 +20,23 @@
     border-radius: 4px;
     transition: width 0.3s;
   }
+
   .world {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     margin: 20px 0;
   }
-  
+
+  .world.grid-mode {
+    display: grid;
+    grid-auto-rows: 80px;                   
+    align-content: start;   
+    gap: 8px;                                  
+    margin: 20px auto;
+    max-width: 800px;
+  }
+
   .cell {
     width: 80px;
     height: 80px;
@@ -40,12 +51,11 @@
     justify-content: center;
     transition: transform 0.2s;
   }
-  
+
   .cell:hover {
     transform: scale(1.1);
     border-color: #555;
-  }
-  
+  }  
   .cell.easy {
     background-color: #d4edda;
   }

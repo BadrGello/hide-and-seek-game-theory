@@ -13,30 +13,39 @@ const SimulationScreen = ({
     seekerProbs,
 
     maxRounds,
-    // proximityScore,
+    scoreMode,
 
     onReset,
 }) => {
     const gameEnded = true
     const finalResult = simulationResults[simulationResults.length - 1];
+    const getGridColumns = () => {
+        if (scoreMode === "proximity2D") {
+            return Math.ceil(Math.sqrt(cellTypes.length));;
+          }
+        return "auto"; 
+    }
   return (
     <div className="game-screen">
         <h2>Hide and Seek Simulation Results</h2>
 
         <button className="reset-btn" onClick={onReset}>Reset Game</button>
 
-        <div className="world">
-        {cellTypes.map((type, index) => (
+        <div className={`world ${scoreMode === "proximity2D" ? "grid-mode" : ""}`}
+            style={{
+                gridTemplateColumns: `repeat(${getGridColumns()}, 80px)`,
+            }}>
+                
+            {cellTypes.map((type, index) => (
             <div
-            key={index}
-            className={`cell ${type}`}
-            onClick={() => {
-                if (!gameEnded) onCellClick(index)
-                    // onCellClick(index)
+                key={index}
+                className={`cell ${type}`}
+                onClick={() => {
+                    if (!gameEnded) onCellClick(index);
                 }}
             >
-            <span>{index + 1}</span>
-            <span className="type">{type}</span>
+                <span>{index + 1}</span>
+                <span className="type">{type}</span>
             </div>
         ))}
         </div>
