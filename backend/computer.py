@@ -7,6 +7,7 @@ class   computer:
         self.matrix= np.array(matrix)
         if self.role=="seeker":
             self.matrix = -1*self.matrix
+            self.matrix=self.matrix.T
         self.probabilities=[]       #it will has values after convertMatrixToLP
 
     def convertMatrixToLp(self):
