@@ -145,6 +145,8 @@
   text-align: center;
   font-size: 16px;
   background-color: #fff;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .game-matrix th,
@@ -187,5 +189,32 @@
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+  }
+  
+  .probabilities-container {
+    display: flex;
+    gap: 10px; /* smaller space between columns */
+    margin-top: 20px;
+    margin-bottom: 20px;
+  }
+  
+  .probabilities-column {
+    flex: 1;
+    font-size: 18px;
+  }
+  
+  .probabilities-column h4 {
+    margin-bottom: 8px;
+  }
+  
+  .probabilities-column ul {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+  }
+  
+  .probabilities-column li {
+    margin-bottom: 12px;
+    font-size: 16px;
   }
   

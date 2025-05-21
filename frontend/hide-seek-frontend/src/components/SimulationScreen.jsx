@@ -19,6 +19,18 @@ const SimulationScreen = ({
 }) => {
     const gameEnded = true
     const finalResult = simulationResults[simulationResults.length - 1];
+    
+    const totalRounds = simulationResults.length;
+
+    const hiderFreq = Array(cellTypes.length).fill(0);
+    const seekerFreq = Array(cellTypes.length).fill(0);
+
+    simulationResults.forEach(result => {
+        hiderFreq[result.hiderPlayedCell-1]++;
+        seekerFreq[result.seekerPlayedCell-1]++;
+    });
+
+
     const getGridColumns = () => {
         if (scoreMode === "proximity2D") {
             return Math.ceil(Math.sqrt(cellTypes.length));;
@@ -91,6 +103,30 @@ const SimulationScreen = ({
                 </div>
             </div>
             
+            <div className="probabilities-container">
+                <div className="probabilities-column">
+                    <h3>Hider Cell Probabilities:</h3>
+                    <ul>
+                        {hiderFreq.map((count, cell) => (
+                        <li key={`hider-${cell+1}`}>
+                           <strong> Cell {cell+1}:</strong> {count / totalRounds} ( {(count / totalRounds * 100).toFixed(3)}% )
+                        </li>
+                        ))}
+                    </ul>
+                </div>
+
+                <div className="probabilities-column">
+                    <h3>Seeker Cell Probabilities:</h3>
+                    <ul>
+                        {seekerFreq.map((count, cell) => (
+                        <li key={`seeker-${cell+1}`}>
+                            <strong>Cell {cell+1}:</strong> {count / totalRounds} ( {(count / totalRounds * 100).toFixed(3)}% )
+                        </li>
+                        ))}
+                    </ul>
+                </div>
+            </div>
+
             <div className="matrix-wrapper">
             <table className="game-matrix">
                 <thead>
