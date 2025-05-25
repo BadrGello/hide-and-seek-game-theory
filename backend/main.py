@@ -28,8 +28,14 @@ seekerScore=0
 def randomize_cell_types(n):
     print("random")
     newCellTypes = []
+    # if (n >= 3):
+    #     newCellTypes = cellTypes.copy()
+    #     n = n - 3
+
     for i in range(n):
         newCellTypes.append(random.choice(cellTypes))
+
+    # random.shuffle(newCellTypes)W
 
     return newCellTypes
 
